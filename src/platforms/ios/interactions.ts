@@ -230,7 +230,7 @@ async function runAppleScroll(
   ctx: RunnerContext,
   runnerOpts: RunnerOpts,
   direction: ScrollDirection,
-  options?: { amount?: number; pixels?: number },
+  options?: { amount?: number; pixels?: number; originX?: number; originY?: number },
   interactionFrame?: InteractionFrame,
 ): Promise<Record<string, unknown>> {
   if (device.target === 'tv') {
@@ -253,6 +253,8 @@ async function runAppleScroll(
     direction,
     amount: options?.amount,
     pixels: options?.pixels,
+    originX: options?.originX,
+    originY: options?.originY,
     referenceWidth: frame.referenceWidth,
     referenceHeight: frame.referenceHeight,
   });

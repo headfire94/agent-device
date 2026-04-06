@@ -68,6 +68,8 @@ type DispatchContext = {
   holdMs?: number;
   jitterPx?: number;
   pixels?: number;
+  origin?: string;
+  autoScroll?: boolean;
   doubleTap?: boolean;
   clickButton?: 'primary' | 'secondary' | 'middle';
   backMode?: 'in-app' | 'system';
@@ -556,12 +558,28 @@ async function handleScrollCommand(
     );
   }
   const direction = parseScrollDirection(directionInput);
-  const interactionResult = await interactor.scroll(direction, { amount, pixels });
+  let originX: number | undefined;
+  let originY: number | undefined;
+  if (context?.origin) {
+    const parts = context.origin.split(',').map(Number);
+    if (parts.length !== 2 || parts.some(Number.isNaN)) {
+      throw new AppError('INVALID_ARGS', '--origin must be in the format x,y');
+    }
+    originX = parts[0];
+    originY = parts[1];
+  }
+  const interactionResult = await interactor.scroll(direction, {
+    amount,
+    pixels,
+    originX,
+    originY,
+  });
   return withSuccessText(
     {
       direction,
       ...(amount !== undefined ? { amount } : {}),
       ...(pixels !== undefined ? { pixels } : {}),
+      ...(originX !== undefined && originY !== undefined ? { originX, originY } : {}),
       ...interactionResult,
     },
     pixels !== undefined

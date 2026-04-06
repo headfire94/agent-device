@@ -36,6 +36,7 @@ import { resolveRefLabel } from '../snapshot-processing.ts';
 import { errorResponse } from './response.ts';
 import { AppError } from '../../utils/errors.ts';
 import { getAndroidAppState } from '../../platforms/android/index.ts';
+import { handleScrollIntoViewCommand } from './interaction-scroll.ts';
 
 export async function handlePressCommand(params: {
   req: DaemonRequest;
@@ -136,6 +137,7 @@ export async function handlePressCommand(params: {
     if (invalidRefFlagsResponse) return invalidRefFlagsResponse;
     const fallbackLabel =
       req.positionals.length > 1 ? req.positionals.slice(1).join(' ').trim() : '';
+    const autoScroll = req.flags?.autoScroll === true;
     const resolvedRefPressTarget = await resolveRefTargetWithRectRefresh({
       session,
       refInput,
@@ -150,6 +152,24 @@ export async function handlePressCommand(params: {
       contextFromFlags,
       captureSnapshotForSession,
       resolveRefTarget,
+      autoScroll,
+      autoScrollFn: autoScroll
+        ? async (target: string) => {
+            const result = await handleScrollIntoViewCommand({
+              req: {
+                token: req.token,
+                session: req.session,
+                command: 'scrollintoview',
+                positionals: [target],
+                flags: { maxScrolls: req.flags?.maxScrolls },
+              },
+              sessionName,
+              sessionStore,
+              contextFromFlags,
+            });
+            return result ?? { ok: true, data: {} };
+          }
+        : undefined,
     });
     if (!resolvedRefPressTarget.ok) return resolvedRefPressTarget.response;
 

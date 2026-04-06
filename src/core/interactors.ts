@@ -102,7 +102,7 @@ export type Interactor = {
   ): Promise<Record<string, unknown> | void>;
   scroll(
     direction: ScrollDirection,
-    options?: { amount?: number; pixels?: number },
+    options?: { amount?: number; pixels?: number; originX?: number; originY?: number },
   ): Promise<Record<string, unknown> | void>;
   scrollIntoView(
     text: string,

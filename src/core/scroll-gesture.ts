@@ -6,6 +6,8 @@ export type ScrollGestureOptions = {
   direction: ScrollDirection;
   amount?: number;
   pixels?: number;
+  originX?: number;
+  originY?: number;
   referenceWidth: number;
   referenceHeight: number;
 };
@@ -38,8 +40,8 @@ export function buildScrollGesturePlan(options: ScrollGestureOptions): ScrollGes
   const maxTravelPixels = Math.max(1, axisLength - edgePadding * 2);
   const travelPixels = Math.max(1, Math.min(requestedPixels, maxTravelPixels));
   const halfTravel = Math.round(travelPixels / 2);
-  const centerX = Math.round(options.referenceWidth / 2);
-  const centerY = Math.round(options.referenceHeight / 2);
+  const centerX = options.originX ?? Math.round(options.referenceWidth / 2);
+  const centerY = options.originY ?? Math.round(options.referenceHeight / 2);
   const buildPlan = (x1: number, y1: number, x2: number, y2: number): ScrollGesturePlan => ({
     direction,
     x1,

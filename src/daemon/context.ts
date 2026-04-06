@@ -22,6 +22,8 @@ export type DaemonCommandContext = {
   holdMs?: number;
   jitterPx?: number;
   pixels?: number;
+  origin?: string;
+  autoScroll?: boolean;
   doubleTap?: boolean;
   clickButton?: 'primary' | 'secondary' | 'middle';
   backMode?: 'in-app' | 'system';
@@ -58,6 +60,8 @@ export function contextFromFlags(
     holdMs: flags?.holdMs,
     jitterPx: flags?.jitterPx,
     pixels: flags?.pixels,
+    origin: flags?.origin,
+    autoScroll: flags?.autoScroll,
     doubleTap: flags?.doubleTap,
     clickButton: resolveClickButton(flags),
     backMode: flags?.backMode,

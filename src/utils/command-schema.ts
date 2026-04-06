@@ -67,6 +67,8 @@ export type CliFlags = {
   holdMs?: number;
   jitterPx?: number;
   pixels?: number;
+  origin?: string;
+  autoScroll?: boolean;
   doubleTap?: boolean;
   clickButton?: 'primary' | 'secondary' | 'middle';
   backMode?: 'in-app' | 'system';
@@ -586,6 +588,20 @@ const FLAG_DEFINITIONS: readonly FlagDefinition[] = [
     max: 100_000,
     usageLabel: '--pixels <n>',
     usageDescription: 'Scroll: explicit gesture distance in pixels',
+  },
+  {
+    key: 'origin',
+    names: ['--origin'],
+    type: 'string',
+    usageLabel: '--origin <x,y>',
+    usageDescription: 'Scroll origin coordinates (x,y)',
+  },
+  {
+    key: 'autoScroll',
+    names: ['--auto-scroll'],
+    type: 'boolean',
+    usageLabel: '--auto-scroll',
+    usageDescription: 'Auto-scroll off-screen ref into view before interacting',
   },
   {
     key: 'doubleTap',
@@ -1134,6 +1150,7 @@ const COMMAND_SCHEMAS: Record<string, CommandSchema> = {
       'jitterPx',
       'doubleTap',
       'clickButton',
+      'autoScroll',
       ...SELECTOR_SNAPSHOT_FLAGS,
     ],
   },
@@ -1189,6 +1206,7 @@ const COMMAND_SCHEMAS: Record<string, CommandSchema> = {
       'holdMs',
       'jitterPx',
       'doubleTap',
+      'autoScroll',
       ...SELECTOR_SNAPSHOT_FLAGS,
     ],
   },
@@ -1223,11 +1241,11 @@ const COMMAND_SCHEMAS: Record<string, CommandSchema> = {
     allowedFlags: [...SELECTOR_SNAPSHOT_FLAGS, 'delayMs'],
   },
   scroll: {
-    usageOverride: 'scroll <direction> [amount] [--pixels <n>]',
+    usageOverride: 'scroll <direction> [amount] [--pixels <n>] [--origin <x,y>]',
     helpDescription: 'Scroll in direction (relative amount or explicit pixels)',
     summary: 'Scroll in a direction',
     positionalArgs: ['direction', 'amount?'],
-    allowedFlags: ['pixels'],
+    allowedFlags: ['pixels', 'origin'],
   },
   scrollintoview: {
     usageOverride: 'scrollintoview <text|@ref>',

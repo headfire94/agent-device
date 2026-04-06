@@ -108,6 +108,8 @@ export async function resolveRefTargetWithRectRefresh(params: {
   contextFromFlags: ContextFromFlags;
   captureSnapshotForSession: CaptureSnapshotForSession;
   resolveRefTarget: ResolveRefTarget;
+  autoScroll?: boolean;
+  autoScrollFn?: (refInput: string) => Promise<DaemonResponse>;
 }): Promise<
   | {
       ok: true;
@@ -134,6 +136,8 @@ export async function resolveRefTargetWithRectRefresh(params: {
     contextFromFlags,
     captureSnapshotForSession,
     resolveRefTarget,
+    autoScroll,
+    autoScrollFn,
   } = params;
   const resolvedRefTarget = resolveRefTarget({
     session,
@@ -204,6 +208,34 @@ export async function resolveRefTargetWithRectRefresh(params: {
 
   const viewport = node.rect ? resolveEffectiveViewportRect(node, snapshotNodes) : null;
   if (node.rect && viewport && !isNodeVisibleInEffectiveViewport(node, snapshotNodes)) {
+    if (autoScroll && autoScrollFn) {
+      const scrollResult = await autoScrollFn(refInput);
+      if (!scrollResult.ok) return { ok: false, response: scrollResult };
+      const refreshed = await captureSnapshotForSession(
+        session,
+        reqFlags,
+        sessionStore,
+        contextFromFlags,
+        { interactiveOnly: true },
+      );
+      const refNode = findNodeByRef(refreshed.nodes, ref);
+      const resolvedNode =
+        refNode && promoteToHittableAncestor
+          ? resolveActionableTouchNode(refreshed.nodes, refNode)
+          : refNode;
+      const resolvedPoint = resolveRectCenter(resolvedNode?.rect);
+      if (resolvedNode && resolvedPoint) {
+        return {
+          ok: true,
+          target: {
+            ref,
+            node: resolvedNode,
+            snapshotNodes: refreshed.nodes,
+            point: resolvedPoint,
+          },
+        };
+      }
+    }
     return {
       ok: false,
       response: {

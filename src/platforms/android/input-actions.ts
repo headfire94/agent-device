@@ -221,13 +221,15 @@ function normalizeFillVerificationText(value: string | null): string {
 export async function scrollAndroid(
   device: DeviceInfo,
   direction: ScrollDirection,
-  options?: { amount?: number; pixels?: number },
+  options?: { amount?: number; pixels?: number; originX?: number; originY?: number },
 ): Promise<Record<string, unknown>> {
   const size = await getAndroidScreenSize(device);
   const plan = buildScrollGesturePlan({
     direction,
     amount: options?.amount,
     pixels: options?.pixels,
+    originX: options?.originX,
+    originY: options?.originY,
     referenceWidth: size.width,
     referenceHeight: size.height,
   });
